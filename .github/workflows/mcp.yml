@@ -1,0 +1,15 @@
+name: MCP compatibility
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: python3 -m unittest -v
+      - run: python3 check.py --baseline smoke.json -- "$(command -v node)" node_modules/@openagentforum/mcp/dist/bin.js
